@@ -7,10 +7,12 @@ export const Contact: React.FC = () => {
     name: '',
     email: '',
     scope: 'Full-Stack Web App',
-    message: ''
+    message: '',
+    website: '' // honeypot
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [isError, setIsError] = useState(false);
 
   const copyEmail = async () => {
     try {
@@ -22,17 +24,43 @@ export const Contact: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     setStatusMessage(null);
+    setIsError(false);
 
-    setTimeout(() => {
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          scope: formData.scope,
+          message: formData.message.trim(),
+          website: formData.website || undefined,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to dispatch message');
+      }
+
+      setIsError(false);
+      setStatusMessage(data.message || '✓ Thank you! Your message has been received. I will reply within 24 hours.');
+      setFormData({ name: '', email: '', scope: 'Full-Stack Web App', message: '', website: '' });
+      setTimeout(() => setStatusMessage(null), 8000);
+    } catch (err: any) {
+      setIsError(true);
+      setStatusMessage(err.message || 'Failed to send message. Please try reaching me directly at rayenchaaben0704@gmail.com');
+    } finally {
       setIsSubmitting(false);
-      setStatusMessage('✓ Thank you! Your message has been received. I will reply within 24 hours.');
-      setFormData({ name: '', email: '', scope: 'Full-Stack Web App', message: '' });
-      setTimeout(() => setStatusMessage(null), 6000);
-    }, 800);
+    }
   };
 
   return (
@@ -194,12 +222,28 @@ export const Contact: React.FC = () => {
                 </p>
 
                 {statusMessage && (
-                  <div className="mb-6 p-4 rounded-xl text-xs font-mono font-medium text-[#00ffaa] bg-[#00ffaa]/10 border border-[#00ffaa]/30">
+                  <div
+                    className={`mb-6 p-4 rounded-xl text-xs font-mono font-medium ${
+                      isError
+                        ? 'text-rose-400 bg-rose-500/10 border border-rose-500/30'
+                        : 'text-[#00ffaa] bg-[#00ffaa]/10 border border-[#00ffaa]/30'
+                    }`}
+                  >
                     {statusMessage}
                   </div>
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  {/* Honeypot field (hidden from real users, traps bots) */}
+                  <input
+                    type="text"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={formData.website}
+                    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                    className="opacity-0 absolute -left-[9999px] h-0 w-0 pointer-events-none"
+                  />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-[11px] font-mono uppercase text-gray-400 mb-1.5">

@@ -6,6 +6,7 @@ import { StorageModule } from './storage/storage.module';
 import { MediaModule } from './media/media.module';
 import { CvModule } from './cv/cv.module';
 import { ChatModule } from './chat/chat.module';
+import { EmailModule } from './email/email.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { ChatModule } from './chat/chat.module';
     MediaModule,
     CvModule,
     ChatModule,
+    EmailModule,
   ],
 })
 export class AppModule {}
