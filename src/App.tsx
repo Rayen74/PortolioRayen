@@ -11,13 +11,33 @@ import Footer from './components/Footer';
 import ParticleBackground from './components/ParticleBackground';
 import AIAssistant3D, { AssistantState } from './components/AIAssistant3D';
 import AIAssistantChat from './components/AIAssistantChat';
+import AdminPortal from './admin/AdminPortal';
 
 export default function App() {
+  const [isAdminView, setIsAdminView] = useState(() => {
+    return window.location.pathname.startsWith('/admin') || window.location.hash.startsWith('#/admin');
+  });
   const [activeSection, setActiveSection] = useState('home');
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [assistantState, setAssistantState] = useState<AssistantState>('idle');
 
   useEffect(() => {
+    const handleLocationChange = () => {
+      const isNowAdmin = window.location.pathname.startsWith('/admin') || window.location.hash.startsWith('#/admin');
+      setIsAdminView(isNowAdmin);
+    };
+
+    window.addEventListener('popstate', handleLocationChange);
+    window.addEventListener('hashchange', handleLocationChange);
+    return () => {
+      window.removeEventListener('popstate', handleLocationChange);
+      window.removeEventListener('hashchange', handleLocationChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isAdminView) return;
+
     const sectionIds = ['home', 'about', 'services', 'projects', 'skills', 'contact'];
     const handleScroll = () => {
       const scrollPos = window.scrollY + 200;
@@ -37,7 +57,17 @@ export default function App() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [isAdminView]);
+
+  const navigateToPortfolio = () => {
+    window.history.pushState({}, '', '/');
+    setIsAdminView(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  if (isAdminView) {
+    return <AdminPortal onBackToPortfolio={navigateToPortfolio} />;
+  }
 
   return (
     <div className="relative isolate min-h-screen bg-[#04060f] text-[#e2e8f0] selection:bg-cyan-500/30 selection:text-white">

@@ -1,0 +1,149 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum ProjectStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model Admin {
+  id           String         @id @default(uuid()) @db.Uuid
+  email        String         @unique
+  passwordHash String
+  name         String         @default("Rayen Chaaben")
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  sessions     AdminSession[]
+
+  @@map("admins")
+}
+
+model AdminSession {
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique
+  adminId   String   @db.Uuid
+  admin     Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([tokenHash])
+  @@index([adminId])
+  @@map("admin_sessions")
+}
+
+model Project {
+  id               String              @id @default(uuid()) @db.Uuid
+  title            String
+  slug             String              @unique
+  shortDescription String
+  description      String              @db.Text
+  award            String?
+  status           ProjectStatus       @default(DRAFT)
+  featured         Boolean             @default(false)
+  displayOrder     Int                 @default(0)
+  githubUrl        String?
+  liveDemoUrl      String?
+  videoUrl         String?
+  videoPoster      String?
+  caption          String?
+
+  coverImageId     String?             @unique @db.Uuid
+  coverImage       MediaAsset?         @relation("ProjectCover", fields: [coverImageId], references: [id], onDelete: SetNull)
+  mediaAssets      MediaAsset[]        @relation("ProjectGallery")
+  categories       ProjectCategory[]
+  technologies     ProjectTechnology[]
+
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  publishedAt      DateTime?
+
+  @@index([status, displayOrder])
+  @@index([slug])
+  @@map("projects")
+}
+
+model Category {
+  id          String            @id @default(uuid()) @db.Uuid
+  name        String            @unique
+  slug        String            @unique
+  description String?
+  projects    ProjectCategory[]
+  createdAt   DateTime          @default(now())
+
+  @@map("categories")
+}
+
+model Technology {
+  id          String              @id @default(uuid()) @db.Uuid
+  name        String              @unique
+  icon        String?
+  projects    ProjectTechnology[]
+  createdAt   DateTime            @default(now())
+
+  @@map("technologies")
+}
+
+model ProjectCategory {
+  projectId  String   @db.Uuid
+  categoryId String   @db.Uuid
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, categoryId])
+  @@map("project_categories")
+}
+
+model ProjectTechnology {
+  projectId    String     @db.Uuid
+  technologyId String     @db.Uuid
+  project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  technology   Technology @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, technologyId])
+  @@map("project_technologies")
+}
+
+model MediaAsset {
+  id           String    @id @default(uuid()) @db.Uuid
+  originalName String
+  storageKey   String    @unique
+  bucketName   String
+  mimeType     String
+  size         BigInt
+  width        Int?
+  height       Int?
+  altText      String?
+  orderIndex   Int       @default(0)
+
+  projectId    String?   @db.Uuid
+  project      Project?  @relation("ProjectGallery", fields: [projectId], references: [id], onDelete: Cascade)
+  asCoverFor   Project?  @relation("ProjectCover")
+
+  createdAt    DateTime  @default(now())
+
+  @@index([projectId, orderIndex])
+  @@map("media_assets")
+}
+
+model ContactSubmission {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  email     String
+  scope     String?
+  message   String   @db.Text
+  ipAddress String?
+  resendId  String?
+  createdAt DateTime @default(now())
+
+  @@map("contact_submissions")
+}
+

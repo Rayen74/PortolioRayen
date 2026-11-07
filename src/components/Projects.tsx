@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Search, ZoomIn, ZoomOut, X, ChevronLeft, ChevronRight, Layers, AlertCircle, ExternalLink, FileText, Github } from 'lucide-react';
 import ProjectCard, { ProjectData } from './ProjectCard';
 
@@ -68,7 +68,7 @@ export const REAL_PROJECTS: ProjectData[] = [
     title: 'JCI Sakiet Ezzit Web Platform',
     description: 'A modern, highly responsive web presence built for JCI Sakiet Ezzit. Highlights civic initiatives, leadership programs, and community summits with fluid micro-interactions and seamless mobile ergonomics.',
     technologies: ['React', 'Tailwind CSS', 'Responsive Design', 'Netlify'],
-    githubUrl: 'https://github.com/Rayen74',
+    githubUrl: 'https://github.com/Rayen74/JCI_Sakiet_Ezzit_Official_Website',
     liveUrl: 'https://jci-sakiet-ezzit-website.netlify.app',
     coverImage: '/assets/JCI_AI.png',
     videoUrl: '/assets/JCI.webm',
@@ -126,8 +126,25 @@ export const REAL_PROJECTS: ProjectData[] = [
 ];
 
 export const Projects: React.FC = () => {
+  const [projectsList, setProjectsList] = useState<ProjectData[]>(REAL_PROJECTS);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+
+  useEffect(() => {
+    fetch('/api/projects')
+      .then((res) => {
+        if (!res.ok) throw new Error('Network error');
+        return res.json();
+      })
+      .then((data: ProjectData[]) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setProjectsList(data);
+        }
+      })
+      .catch(() => {
+        // Silently preserve hardcoded REAL_PROJECTS fallback
+      });
+  }, []);
 
   // Gallery Modal State
   const [galleryModal, setGalleryModal] = useState<{
@@ -148,7 +165,7 @@ export const Projects: React.FC = () => {
   };
 
   const filteredProjects = useMemo(() => {
-    return REAL_PROJECTS.filter((p) => {
+    return projectsList.filter((p) => {
       const q = searchQuery.toLowerCase().trim();
       const cat = selectedCategory;
 
