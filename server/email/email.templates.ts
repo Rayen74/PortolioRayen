@@ -104,6 +104,55 @@ export function generateConfirmationEmailHtml(name: string): string {
   `;
 }
 
+export function generateOtpEmailHtml(otp: string, expiresInMinutes: number = 5): string {
+  return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #04060f; color: #f1f5f9; margin: 0; padding: 24px; }
+    .card { background-color: #070c1b; border: 1px solid #1e293b; border-radius: 16px; max-width: 520px; margin: 0 auto; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+    .header { background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%); padding: 28px; color: #ffffff; text-align: center; }
+    .header h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+    .header p { margin: 6px 0 0; font-size: 13px; opacity: 0.95; font-family: monospace; }
+    .body { padding: 32px 28px; text-align: center; }
+    .notice { font-size: 14px; color: #94a3b8; line-height: 1.5; margin-bottom: 24px; }
+    .otp-container { background-color: #04060f; border: 1px solid #06b6d4; border-radius: 12px; padding: 20px; margin: 0 auto 24px auto; max-width: 280px; box-shadow: 0 0 25px rgba(6, 182, 212, 0.2); }
+    .otp-code { font-family: 'Courier New', Courier, monospace; font-size: 38px; font-weight: 800; letter-spacing: 8px; color: #00ffaa; text-align: center; }
+    .expiry { font-size: 12px; color: #64748b; font-family: monospace; margin-bottom: 24px; }
+    .warning { background-color: #0d1527; border-left: 3px solid #f59e0b; padding: 12px 16px; border-radius: 6px; font-size: 12px; color: #cbd5e1; text-align: left; line-height: 1.5; }
+    .footer { padding: 16px 28px; border-top: 1px solid #1e293b; font-size: 11px; color: #64748b; text-align: center; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1>🛡️ AETHER Control Gateway</h1>
+      <p>TWO-STEP VERIFICATION CODE</p>
+    </div>
+    <div class="body">
+      <p class="notice">A login attempt was initiated for your portfolio CMS administration portal. Enter the verification code below to authorize your session:</p>
+      
+      <div class="otp-container">
+        <div class="otp-code">${escapeHtml(otp)}</div>
+      </div>
+
+      <p class="expiry">⏱️ Code expires in <strong>${expiresInMinutes} minutes</strong>.</p>
+
+      <div class="warning">
+        <strong>Security Notice:</strong> Never share this code with anyone. If you did not initiate this login attempt, please change your master password immediately.
+      </div>
+    </div>
+    <div class="footer">
+      Rayen Chaaben Portfolio Platform • Automated Security Transmission
+    </div>
+  </div>
+</body>
+</html>
+  `;
+}
+
 function escapeHtml(unsafe: string): string {
   return unsafe
     .replace(/&/g, '&amp;')

@@ -46,6 +46,15 @@ export interface DashboardStats {
   }>;
 }
 
+export interface OtpChallengeResponse {
+  status: 'OTP_REQUIRED';
+  challengeId: string;
+  maskedEmail: string;
+  expiresInSeconds: number;
+  cooldownSeconds: number;
+  message: string;
+}
+
 export const adminApi = {
   async getMe(): Promise<AdminUser | null> {
     try {
@@ -60,7 +69,10 @@ export const adminApi = {
     }
   },
 
-  async login(email: string, password: string): Promise<{ success: boolean; admin?: AdminUser; error?: string }> {
+  async login(
+    email: string,
+    password: string,
+  ): Promise<{ success: boolean; challenge?: OtpChallengeResponse; error?: string }> {
     try {
       const res = await fetch('/api/admin/auth/login', {
         method: 'POST',
@@ -71,7 +83,50 @@ export const adminApi = {
       if (!res.ok) {
         return { success: false, error: data.message || 'Login failed' };
       }
+      return { success: true, challenge: data };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Network error' };
+    }
+  },
+
+  async verifyOtp(
+    challengeId: string,
+    code: string,
+  ): Promise<{ success: boolean; admin?: AdminUser; error?: string }> {
+    try {
+      const res = await fetch('/api/admin/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ challengeId, code }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, error: data.message || 'Verification failed' };
+      }
       return { success: true, admin: data.admin };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Network error' };
+    }
+  },
+
+  async resendOtp(
+    challengeId: string,
+  ): Promise<{ success: boolean; newChallengeId?: string; message?: string; error?: string }> {
+    try {
+      const res = await fetch('/api/admin/auth/resend-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ challengeId }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, error: data.message || 'Failed to resend code' };
+      }
+      return {
+        success: true,
+        newChallengeId: data.challengeId,
+        message: data.message,
+      };
     } catch (err: any) {
       return { success: false, error: err.message || 'Network error' };
     }

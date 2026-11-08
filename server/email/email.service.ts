@@ -2,7 +2,7 @@ import { Injectable, Logger, BadRequestException, InternalServerErrorException, 
 import { Resend } from 'resend';
 import { PrismaService } from '../prisma/prisma.service';
 import { SendContactDto } from './dto/send-contact.dto';
-import { generateNotificationEmailHtml, generateConfirmationEmailHtml } from './email.templates';
+import { generateNotificationEmailHtml, generateConfirmationEmailHtml, generateOtpEmailHtml } from './email.templates';
 
 @Injectable()
 export class EmailService {
@@ -102,6 +102,35 @@ export class EmailService {
         success: true,
         message: 'Your message has been delivered.',
       };
+    }
+  }
+
+  async sendAdminLoginOtp(recipient: string, otp: string, expiresAt: Date): Promise<void> {
+    const sender = process.env.EMAIL_FROM || 'onboarding@resend.dev';
+    const minutes = Math.max(1, Math.round((expiresAt.getTime() - Date.now()) / 60000));
+
+    if (this.resend) {
+      try {
+        const result = await this.resend.emails.send({
+          from: sender,
+          to: recipient,
+          subject: 'Your CMS Login Verification Code',
+          html: generateOtpEmailHtml(otp, minutes),
+          text: `Your AETHER CMS verification code is: ${otp}. It expires in ${minutes} minutes. Never share this code.`,
+        });
+
+        if (result.error) {
+          this.logger.error(`Resend OTP API error: ${result.error.message}`);
+          throw new InternalServerErrorException(`Email provider error: ${result.error.message}`);
+        }
+
+        this.logger.log(`Security OTP dispatched to ${recipient} (Resend ID: ${result.data?.id})`);
+      } catch (err: any) {
+        this.logger.error('Failed to dispatch security OTP via Resend', err.stack);
+        throw new InternalServerErrorException(err.message || 'Failed to dispatch security verification email');
+      }
+    } else {
+      this.logger.warn(`[SIMULATED OTP DISPATCH] To: ${recipient} | Verification code: ${otp}`);
     }
   }
 }
