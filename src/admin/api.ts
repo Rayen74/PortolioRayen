@@ -202,20 +202,68 @@ export const adminApi = {
     if (!res.ok) throw new Error('Failed to delete project');
   },
 
-  async uploadMedia(file: File, projectId?: string, isCover: boolean = true): Promise<{ id: string; storageKey: string; publicUrl: string }> {
-    const formData = new FormData();
-    formData.append('file', file);
-    if (projectId) formData.append('projectId', projectId);
-    formData.append('isCover', String(isCover));
+  async uploadMedia(
+    file: File,
+    projectId?: string,
+    mediaType: 'cover' | 'video' | 'gallery' = 'cover',
+    onProgress?: (percent: number) => void,
+  ): Promise<{ id: string; storageKey: string; publicUrl: string }> {
+    return new Promise((resolve, reject) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      if (projectId) formData.append('projectId', projectId);
+      formData.append('mediaType', mediaType);
+      formData.append('isCover', String(mediaType === 'cover'));
 
-    const res = await fetch('/api/admin/media/upload', {
-      method: 'POST',
-      body: formData,
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/admin/media/upload');
+
+      if (onProgress && xhr.upload) {
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable) {
+            const percent = Math.round((event.loaded / event.total) * 100);
+            onProgress(percent);
+          }
+        };
+      }
+
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            const data = JSON.parse(xhr.responseText);
+            resolve(data);
+          } catch {
+            resolve({ id: '', storageKey: '', publicUrl: '' });
+          }
+        } else {
+          try {
+            const err = JSON.parse(xhr.responseText);
+            reject(new Error(err.message || 'File upload failed'));
+          } catch {
+            reject(new Error(`Upload failed with status ${xhr.status}`));
+          }
+        }
+      };
+
+      xhr.onerror = () => reject(new Error('Network error during media upload'));
+      xhr.send(formData);
     });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'File upload failed');
-    }
+  },
+
+  async getMediaLibrary(type?: 'image' | 'video'): Promise<Array<{
+    id: string;
+    originalName: string;
+    storageKey: string;
+    bucketName: string;
+    mimeType: string;
+    size: number;
+    createdAt: string;
+    projectTitle?: string | null;
+  }>> {
+    const params = new URLSearchParams();
+    if (type) params.append('type', type);
+    const res = await fetch(`/api/admin/media?${params.toString()}`);
+    if (!res.ok) throw new Error('Failed to fetch media library');
     return await res.json();
   },
 

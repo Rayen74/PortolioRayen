@@ -15,12 +15,14 @@ const ALLOWED_MIMES = [
   'image/jpeg',
   'image/png',
   'image/webp',
+  'image/avif',
   'image/gif',
+  'video/mp4',
   'video/webm',
 ];
 
-const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
-const MAX_VIDEO_SIZE = 50 * 1024 * 1024; // 50MB
+const MAX_IMAGE_SIZE = 15 * 1024 * 1024; // 15MB
+const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100MB
 
 export interface MulterFile {
   fieldname: string;
@@ -51,7 +53,7 @@ export class MediaService {
       );
     }
 
-    const isVideo = file.mimetype === 'video/webm';
+    const isVideo = file.mimetype.startsWith('video/');
     const maxSize = isVideo ? MAX_VIDEO_SIZE : MAX_IMAGE_SIZE;
     if (file.size > maxSize) {
       throw new BadRequestException(
@@ -59,10 +61,18 @@ export class MediaService {
       );
     }
 
-    const ext = path.extname(file.originalname).toLowerCase() || (isVideo ? '.webm' : '.webp');
+    const ext = path.extname(file.originalname).toLowerCase() || (isVideo ? '.mp4' : '.webp');
     const uuid = crypto.randomUUID();
     const folder = dto.projectId ? `projects/${dto.projectId}` : 'general';
-    const subfolder = dto.isCover ? 'cover' : 'gallery';
+    
+    // Determine subfolder: cover, demo-video, or gallery
+    let subfolder = 'gallery';
+    if (dto.mediaType === 'cover' || dto.isCover) {
+      subfolder = 'cover';
+    } else if (dto.mediaType === 'video' || isVideo) {
+      subfolder = 'demo-video';
+    }
+
     const storageKey = `${folder}/${subfolder}/${uuid}${ext}`;
 
     // Upload to Neon S3 Public Bucket
@@ -79,11 +89,13 @@ export class MediaService {
       },
     );
 
+    const publicUrl = uploadResult.publicUrl || storageKey;
+
     // Save metadata in PostgreSQL
     const mediaAsset = await this.prisma.mediaAsset.create({
       data: {
         originalName: file.originalname,
-        storageKey: uploadResult.publicUrl || storageKey,
+        storageKey: publicUrl,
         bucketName: uploadResult.bucketName,
         mimeType: file.mimetype,
         size: BigInt(file.size),
@@ -92,16 +104,27 @@ export class MediaService {
       },
     });
 
-    // If marked as cover and projectId is supplied, update Project
-    if (dto.projectId && dto.isCover) {
-      await this.prisma.project
-        .update({
-          where: { id: dto.projectId },
-          data: { coverImageId: mediaAsset.id },
-        })
-        .catch((err) => {
-          this.logger.warn(`Could not link coverImageId to project ${dto.projectId}: ${err.message}`);
-        });
+    // If projectId is supplied, update Project relationships
+    if (dto.projectId) {
+      if (subfolder === 'cover') {
+        await this.prisma.project
+          .update({
+            where: { id: dto.projectId },
+            data: { coverImageId: mediaAsset.id },
+          })
+          .catch((err) => {
+            this.logger.warn(`Could not link coverImageId to project ${dto.projectId}: ${err.message}`);
+          });
+      } else if (subfolder === 'demo-video') {
+        await this.prisma.project
+          .update({
+            where: { id: dto.projectId },
+            data: { videoUrl: publicUrl },
+          })
+          .catch((err) => {
+            this.logger.warn(`Could not update videoUrl for project ${dto.projectId}: ${err.message}`);
+          });
+      }
     }
 
     return {
@@ -112,6 +135,37 @@ export class MediaService {
       size: Number(mediaAsset.size),
       mimeType: mediaAsset.mimeType,
     };
+  }
+
+  async listMedia(type?: string) {
+    const where: any = {};
+    if (type === 'image') {
+      where.mimeType = { startsWith: 'image/' };
+    } else if (type === 'video') {
+      where.mimeType = { startsWith: 'video/' };
+    }
+
+    const assets = await this.prisma.mediaAsset.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      include: {
+        project: {
+          select: { id: true, title: true, slug: true },
+        },
+      },
+    });
+
+    return assets.map((a) => ({
+      id: a.id,
+      originalName: a.originalName,
+      storageKey: a.storageKey,
+      bucketName: a.bucketName,
+      mimeType: a.mimeType,
+      size: Number(a.size),
+      createdAt: a.createdAt,
+      projectTitle: a.project?.title || null,
+      projectSlug: a.project?.slug || null,
+    }));
   }
 
   async deleteFile(id: string) {

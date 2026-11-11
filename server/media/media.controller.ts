@@ -1,8 +1,10 @@
 import {
   Controller,
   Post,
+  Get,
   Delete,
   Param,
+  Query,
   Body,
   UseGuards,
   UseInterceptors,
@@ -23,6 +25,12 @@ export class MediaController {
   constructor(
     @Inject(MediaService) private readonly mediaService: MediaService,
   ) {}
+
+  @Get()
+  @ApiOperation({ summary: 'List all media assets stored in Neon S3' })
+  listMedia(@Query('type') type?: string) {
+    return this.mediaService.listMedia(type);
+  }
 
   @Post('upload')
   @ApiOperation({ summary: 'Upload an image or media asset to Neon Object Storage' })

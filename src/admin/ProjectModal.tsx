@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Sparkles, Loader2, Save, Trash2, ExternalLink, Upload, Image } from 'lucide-react';
 import { AdminProject, adminApi } from './api';
+import { MediaUploadField } from './MediaUploadField';
 
 interface ProjectModalProps {
   project: AdminProject | null; // null = create new
@@ -28,26 +29,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
   const [status, setStatus] = useState<'DRAFT' | 'PUBLISHED' | 'ARCHIVED'>('PUBLISHED');
   const [featured, setFeatured] = useState(false);
   const [coverImage, setCoverImage] = useState('');
-  const [uploadingCover, setUploadingCover] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setUploadingCover(true);
-    setError(null);
-    try {
-      const result = await adminApi.uploadMedia(file, project?.id, true);
-      setCoverImage(result.publicUrl || result.storageKey);
-    } catch (err: any) {
-      setError(err.message || 'Image upload failed');
-    } finally {
-      setUploadingCover(false);
-      e.target.value = '';
-    }
-  };
 
   useEffect(() => {
     if (project) {
@@ -317,66 +300,24 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[11px] font-mono uppercase text-gray-400">
-                  Cover Image (Neon S3)
-                </label>
-                <label className="text-[11px] font-mono text-cyan-400 hover:text-cyan-300 flex items-center gap-1 cursor-pointer">
-                  {uploadingCover ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Uploading...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Upload to Neon S3</span>
-                    </>
-                  )}
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={handleFileUpload}
-                    disabled={uploadingCover}
-                    className="hidden"
-                  />
-                </label>
-              </div>
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={coverImage}
-                  onChange={(e) => setCoverImage(e.target.value)}
-                  placeholder="/assets/... or Neon S3 Public URL"
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400 font-mono"
-                />
-                {coverImage && (
-                  <div className="w-10 h-10 rounded-lg border border-white/20 overflow-hidden flex-shrink-0 bg-white/5">
-                    <img
-                      src={coverImage}
-                      alt="Preview"
-                      className="w-full h-full object-cover"
-                      onError={(e) => ((e.target as any).style.display = 'none')}
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <MediaUploadField
+              label="Cover Image (Neon S3)"
+              mediaType="cover"
+              value={coverImage}
+              onChange={(url) => setCoverImage(url)}
+              projectId={project?.id}
+              placeholder="/assets/... or Neon S3 Public URL"
+            />
 
-            <div>
-              <label className="block text-[11px] font-mono uppercase text-gray-400 mb-1.5">
-                Demo Video Path / URL
-              </label>
-              <input
-                type="text"
-                value={videoUrl}
-                onChange={(e) => setVideoUrl(e.target.value)}
-                placeholder="/assets/Yaj.webm"
-                className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400 font-mono"
-              />
-            </div>
+            <MediaUploadField
+              label="Demo Video (Neon S3)"
+              mediaType="video"
+              value={videoUrl}
+              onChange={(url) => setVideoUrl(url)}
+              projectId={project?.id}
+              placeholder="/assets/... or Neon S3 Video URL"
+            />
           </div>
 
           <div className="flex items-center gap-2 pt-2">

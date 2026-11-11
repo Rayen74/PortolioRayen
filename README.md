@@ -1,144 +1,194 @@
-# Rayen Chaaben – AI-Powered Portfolio
+# Rayen Chaaben — Developer Portfolio & AETHER-01 CMS Platform
 
-A modern, interactive personal portfolio for **Rayen Chaaben**, an AI Full-Stack Developer based in Sfax, Tunisia, currently seeking an *alternance* (work-study) position in Full-Stack Development & AI Integration.
-
-Besides showcasing projects, skills and certifications, the site includes **AETHER-01**, an AI portfolio companion that answers visitors' questions about Rayen's CV, background and projects.
+A high-performance, cyberpunk-inspired developer portfolio and content management system engineered as a **TypeScript Modular Monolith**. Built with **React 19**, **NestJS**, **Prisma ORM**, **Neon PostgreSQL**, **Neon Object Storage (S3)**, and **Resend Transactional Email**.
 
 ---
 
-## Features
+## 🌟 Key Highlights
 
-- **Single-page portfolio** with About, Projects, Skills & Certifications and Contact sections
-- **AI chat companion (AETHER-01)** powered by a retrieval-augmented prompt:
-  - Retrieves relevant facts from a curated knowledge base (`src/data/portfolioKnowledge`)
-  - Calls an LLM (Ollama Cloud, `gemma4:31b-cloud`) with the retrieved context and the last few messages of the conversation
-  - Suggests contextual action links (e.g. "Explore Projects Section", "Contact Rayen Directly")
-  - Includes a guard that refuses questions about the bot's internals, system prompt or API keys
-- **CV download & preview** through dedicated routes (`/api/download-cv`, `/CV.pdf`)
-- **3D / animated visuals** using Three.js, OGL and Motion
-- **Responsive design** styled with Tailwind CSS 4
+- **Dynamic CMS Administration (`/admin`):** Full CRUD for projects, real-time status transitions (`DRAFT`, `PUBLISHED`, `ARCHIVED`), drag-and-drop reordering, and category/technology management without modifying frontend code.
+- **Two-Step Email OTP Authentication:** Security gateway combining Argon2id password hashing with a 6-digit cryptographic OTP dispatched via Resend, validated through HMAC-SHA256 constant-time comparison.
+- **Strict 1-Hour Absolute Session:** Strict 3600-second session lifetime stored in PostgreSQL and delivered via secure `HttpOnly` cookies. Never extended by page refreshes or activity.
+- **Neon Object Storage (S3-Compatible):** 41 project assets (covers & architecture slides) served directly from `portfolio-public` S3 bucket with immutable cache headers.
+- **Transactional Contact Dispatch:** Live contact form powered by Resend SDK with honeypot anti-spam protection and database audit trail.
+- **AETHER-01 AI Companion (`/api/chat`):** Interactive portfolio companion answering recruiter questions about CV credentials, projects, and architecture.
 
-## Tech Stack
+---
 
-| Layer      | Technologies                                         |
-|------------|------------------------------------------------------|
-| Frontend   | React 19, TypeScript, Vite, Tailwind CSS 4           |
-| Animation  | Motion, Three.js, OGL, Lucide React (icons)          |
-| Backend    | Node.js, Express 4, tsx                              |
-| AI         | Ollama Cloud (OpenAI-compatible API), `@google/genai` |
-| Tooling    | TypeScript, esbuild, dotenv                          |
+## 🏗️ Architecture & Tech Stack
 
-## Project Structure
-
-```
-My_Portfolio_Final/
-├── public/            # Static assets (CV PDF, images)
-├── src/               # React app (components, data, styles)
-│   └── data/          # Portfolio knowledge base used by the chatbot
-├── server.ts          # Express server: API routes + Vite middleware / static serving
-├── index.html         # App entry point
-├── vite.config.ts     # Vite configuration
-├── tsconfig.json
-├── .env.example       # Environment variable template
-└── package.json
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│                   UNIFIED MODULAR MONOLITH (:3000)                     │
+│                                                                        │
+│   ┌────────────────────────┐              ┌────────────────────────┐   │
+│   │   Frontend (React 19)  │              │  Backend (NestJS API)  │   │
+│   │  - Public Portfolio    │ ◄──────────► │  - AuthModule (OTP)    │   │
+│   │  - Cyberpunk CMS       │              │  - ProjectsModule      │   │
+│   │  - InputOtp10 Motion   │              │  - StorageModule (S3)  │   │
+│   │  - 3D Visualizer       │              │  - EmailModule (Resend)│   │
+│   └────────────────────────┘              │  - ChatModule (AI)     │   │
+│                                           │  - CvModule            │   │
+│                                           └───────────┬────────────┘   │
+└───────────────────────────────────────────────────────┼────────────────┘
+                                                        ▼
+                                           [ Neon PostgreSQL & S3 ]
 ```
 
-## Getting Started
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Motion (`motion/react`), `input-otp`, Lucide React
+- **Backend:** NestJS 12, Express, Prisma ORM 6, Swagger OpenAPI, class-validator
+- **Database & Storage:** Neon Serverless PostgreSQL, Neon Object Storage (AWS S3 SDK v3)
+- **Security:** Argon2id, crypto `randomInt`, HMAC-SHA256, HttpOnly/SameSite cookies
+- **Email:** Resend Node.js SDK
 
-### Prerequisites
+---
 
-- [Node.js](https://nodejs.org/) **v20 or later** (v22 recommended)
-- npm (bundled with Node.js) — or [Bun](https://bun.sh/), since a `bun.lock` is included
-- An [Ollama Cloud](https://ollama.com) API key (for the chat companion)
+## 🚀 Quick Start Guide
 
-### 1. Clone the repository
+### 1. Prerequisites
+- **Node.js:** v20+ or v24+
+- **Database:** Neon PostgreSQL instance
+- **Object Storage:** Neon S3 buckets (`portfolio-public`, `portfolio-private`)
+- **Email:** Resend API key ([resend.com](https://resend.com))
 
+### 2. Environment Configuration
+Create a `.env` file in the root directory:
+
+```env
+# Server Runtime
+NODE_ENV=development
+PORT=3000
+FRONTEND_URL=http://localhost:5173
+API_URL=http://localhost:3000
+
+# Neon PostgreSQL Database
+DATABASE_URL="postgresql://user:pass@ep-late-forest...neon.tech/neondb?sslmode=require"
+
+# Admin Initializer
+ADMIN_EMAIL=rayene.chaabene.7@gmail.com
+ADMIN_INITIAL_PASSWORD=YourStrongPasswordHere
+
+# Session Management (Strict 1 Hour = 3600 seconds)
+SESSION_SECRET=your-random-32-byte-hex-session-secret
+SESSION_MAX_AGE_SECONDS=3600
+
+# OTP Security (HMAC-SHA256)
+OTP_HASH_SECRET=your-dedicated-otp-hmac-secret-here
+OTP_EXPIRATION_SECONDS=300
+OTP_MAX_ATTEMPTS=5
+OTP_RESEND_COOLDOWN_SECONDS=60
+OTP_MAX_RESENDS=3
+
+# Neon Object Storage (S3-Compatible)
+AWS_ENDPOINT_URL_S3="https://your-branch.storage.c-7.eu-central-1.aws.neon.tech"
+AWS_REGION="eu-central-1"
+AWS_ACCESS_KEY_ID="your-neon-s3-access-key"
+AWS_SECRET_ACCESS_KEY="your-neon-s3-secret-key"
+S3_BUCKET_PUBLIC=portfolio-public
+S3_BUCKET_PRIVATE=portfolio-private
+
+# Resend Transactional Email
+RESEND_API_KEY=re_your_resend_api_key
+EMAIL_FROM=onboarding@resend.dev
+EMAIL_TO=rayene.chaabene.7@gmail.com
+EMAIL_REPLY_TO=rayene.chaabene.7@gmail.com
+EMAIL_CONTACT_CONFIRMATION=true
+
+# AI Assistant
+GEMINI_API_KEY=
+OLLAMA_API_KEY=
+```
+
+### 3. Installation & Database Sync
 ```bash
-git clone https://github.com/Rayen74/My_Portfolio_Final.git
-cd My_Portfolio_Final
-```
-
-### 2. Install dependencies
-
-```bash
+# Install dependencies
 npm install
-# or
-bun install
+
+# Push schema to Neon PostgreSQL
+npx prisma db push
+
+# Seed initial projects and admin account
+npm run seed
 ```
 
-### 3. Configure environment variables
-
-Copy the example file and fill in your own values:
-
-```bash
-cp .env.example .env
-```
-
-| Variable         | Required | Description                                          |
-|------------------|----------|------------------------------------------------------|
-| `OLLAMA_API_KEY` | Yes      | API key for Ollama Cloud (used by the `/api/chat` route) |
-| `GEMINI_API_KEY` | No       | Gemini API key (reserved for Gemini calls)           |
-| `APP_URL`        | No       | Public URL where the app is hosted                   |
-| `PORT`           | No       | Server port (defaults to `3000`)                     |
-
-> **Never commit your `.env` file or API keys.** `.env` is already listed in `.gitignore`.
-
-### 4. Run in development
-
+### 4. Run Everything in One Command
 ```bash
 npm run dev
 ```
 
-Open **http://localhost:3000**. The Express server runs Vite in middleware mode, so the frontend and API share a single port with hot reloading.
+Visit the application:
+- **Public Portfolio:** [http://localhost:3000](http://localhost:3000)
+- **Admin Gateway:** [http://localhost:3000/admin](http://localhost:3000/admin)
+- **Swagger OpenAPI Docs:** [http://localhost:3000/api/docs](http://localhost:3000/api/docs)
 
-### 5. Build and run for production
+---
+
+## 🔒 Two-Step OTP Authentication Flow
+
+```text
+  [ Admin Enters Email + Password ]
+                 │
+                 ▼
+      Argon2id Verification
+                 │
+                 ▼
+  [ Generate 6-Digit Cryptographic OTP ]
+                 │
+                 ├─► HMAC-SHA256 Hash saved in Neon DB
+                 │   (Zero plaintext storage)
+                 │
+                 └─► Dispatched to Admin Email via Resend
+                 │
+                 ▼
+   [ Admin Enters OTP in InputOtp10 ]
+                 │
+                 ▼
+       Constant-Time Verification
+                 │
+                 ▼
+   [ Strict 1-Hour Session Issued ]
+    (Cookie maxAge: 3600s, DB TTL: 3600s)
+                 │
+                 ▼
+         [ CMS Dashboard ]
+```
+
+- **Zero Plaintext Storage:** Codes are hashed via server-side HMAC before insertion.
+- **Strict Expiry:** Challenges expire in 5 minutes; maximum 5 verification attempts.
+- **60s Cooldown:** Enforced between resend attempts (maximum 3 resends per session).
+- **Absolute 1-Hour Limit:** Requests do **not** extend the session expiration. When 60 minutes elapse, re-authentication is mandatory.
+
+---
+
+## 📦 Object Storage Verification & Migration
+
+The repository includes non-destructive CLI utilities to verify and synchronize assets with Neon S3:
 
 ```bash
-npm run build                    # builds the frontend into dist/
-NODE_ENV=production npm start    # serves dist/ and the API
+# 1. Verify S3 authentication, PutObject, HeadObject, and anonymous read access
+npm run storage:check
+
+# 2. Preview asset discovery (dry-run, 0 uploads)
+npm run storage:migrate:dry-run
+
+# 3. Execute live upload of all project covers and architecture galleries to S3
+npm run storage:migrate
 ```
 
-On Windows (PowerShell):
+---
 
-```powershell
-npm run build
-$env:NODE_ENV="production"; npm start
-```
+## 🛠️ Available Scripts
 
-## Available Scripts
+| Script | Command | Purpose |
+|---|---|---|
+| `dev` | `npm run dev` | Starts unified server with NestJS and Vite HMR on port 3000 |
+| `build` | `npm run build` | Compiles production client bundle via Vite |
+| `lint` | `npm run lint` | Runs TypeScript type checking (`tsc --noEmit`) |
+| `seed` | `npm run seed` | Seeds database with initial 9 projects and admin user |
+| `storage:check` | `npm run storage:check` | Verifies Neon S3 connectivity and public access |
+| `storage:migrate` | `npm run storage:migrate` | Migrates local assets to Neon S3 bucket |
 
-| Script            | Description                                      |
-|-------------------|--------------------------------------------------|
-| `npm run dev`     | Start the dev server (Express + Vite) with `tsx` |
-| `npm run build`   | Build the frontend for production                |
-| `npm start`       | Start the server (set `NODE_ENV=production`)     |
-| `npm run preview` | Preview the Vite production build                |
-| `npm run lint`    | Type-check the project with `tsc --noEmit`       |
-| `npm run clean`   | Remove build output                              |
+---
 
-## API Endpoints
-
-| Method | Route                                  | Description                                   |
-|--------|----------------------------------------|-----------------------------------------------|
-| POST   | `/api/chat`                            | Chat with AETHER-01. Body: `{ message, history }` |
-| GET    | `/api/download-cv`                     | Download the CV as a PDF                      |
-| GET    | `/CV.pdf`, `/Rayen_Chaaben_CV.pdf`     | View the CV inline in the browser             |
-
-## Customizing
-
-To adapt this portfolio for yourself:
-
-1. Replace the CV PDF in `public/assets/` and update the path in `server.ts`.
-2. Edit the knowledge base in `src/data/` with your own profile, projects and skills.
-3. Update the sections and content in `src/`.
-4. Adjust the system prompt in `server.ts` to match your identity and goals.
-
-## Contact
-
-**Rayen Chaaben** – AI Full-Stack Developer
-- GitHub: [@Rayen74](https://github.com/Rayen74)
-- Email: rayenchaaben0704@gmail.com
-
-## License
-
-This project is for personal portfolio use. Add a license of your choice (e.g. MIT) if you want others to reuse the code.
+## 📄 License
+Private repository © 2026 Rayen Chaaben. All rights reserved.
