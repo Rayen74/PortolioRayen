@@ -79,8 +79,8 @@ async function bootstrap() {
     logger.log('Vite middleware mounted for development');
   } else {
     expressApp.use(express.static(path.resolve(process.cwd(), 'dist')));
-    expressApp.get('*', (req: Request, res: Response, next: NextFunction) => {
-      if (req.url.startsWith('/api')) return next();
+    expressApp.use((req: Request, res: Response, next: NextFunction) => {
+      if (req.method !== 'GET' || req.url.startsWith('/api')) return next();
       res.sendFile(path.resolve(process.cwd(), 'dist/index.html'));
     });
   }
