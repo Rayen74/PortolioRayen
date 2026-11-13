@@ -96,9 +96,83 @@ export const AIAssistantChat: React.FC<AIAssistantChatProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: query,
-          history: messages.slice(-6)
-        })
+          history: messages.slice(-6),
+          stream: true,
+        }),
       });
+
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('text/event-stream') && response.body) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let fullText = '';
+        let buffer = '';
+        const aiMsgId = String(Date.now() + 1);
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: aiMsgId,
+            sender: 'ai',
+            text: '',
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          },
+        ]);
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            const trimmedLine = line.trim();
+            if (!trimmedLine || trimmedLine === 'data: [DONE]') continue;
+            if (trimmedLine.startsWith('data: ')) {
+              try {
+                const parsed = JSON.parse(trimmedLine.slice(6));
+                if (parsed.type === 'delta' && parsed.delta) {
+                  fullText += parsed.delta;
+                  setMessages((prev) =>
+                    prev.map((m) => (m.id === aiMsgId ? { ...m, text: fullText } : m)),
+                  );
+                } else if (parsed.type === 'error') {
+                  fullText = parsed.error || "The assistant is temporarily unavailable. Please try again shortly.";
+                  setMessages((prev) =>
+                    prev.map((m) => (m.id === aiMsgId ? { ...m, text: fullText, isError: true } : m)),
+                  );
+                } else if (parsed.type === 'meta') {
+                  setMessages((prev) =>
+                    prev.map((m) =>
+                      m.id === aiMsgId
+                        ? { ...m, actionUrl: parsed.actionUrl, actionText: parsed.actionText }
+                        : m,
+                    ),
+                  );
+                }
+              } catch {
+                // ignore partial JSON parse
+              }
+            }
+          }
+        }
+
+        if (!fullText.trim()) {
+          const fallbackText = "I am exclusively programmed to answer questions about Rayen Chaaben's technical portfolio, skills, and experience.";
+          setMessages((prev) =>
+            prev.map((m) => (m.id === aiMsgId ? { ...m, text: fallbackText } : m)),
+          );
+        }
+
+        onStateChange?.('completed');
+        if (completionTimerRef.current) window.clearTimeout(completionTimerRef.current);
+        completionTimerRef.current = window.setTimeout(() => {
+          onStateChange?.('opened');
+        }, 3000);
+        return;
+      }
 
       let data: any = null;
       try {

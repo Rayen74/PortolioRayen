@@ -11,5 +11,9 @@ export class ChatMessageDto {
   @IsOptional()
   @IsArray()
   history?: Array<{ sender: string; text: string }>;
+
+  @ApiProperty({ description: 'Enable SSE response streaming', required: false })
+  @IsOptional()
+  stream?: boolean;
 }
 

@@ -171,10 +171,14 @@ export const Projects: React.FC = () => {
 
       const matchesCat =
         cat === 'all' ||
-        (cat === 'fullstack' && (p.category.includes('FULL-STACK') || p.category.includes('WEB') || p.category.includes('COMMUNITY') || p.category.includes('DISPATCH') || p.category.includes('SOLAR'))) ||
-        (cat === 'mobile' && p.category.includes('MOBILE')) ||
-        (cat === 'automation' && (p.category.includes('AUTOMATION') || p.category.includes('EDITORIAL') || p.category.includes('DISPATCH'))) ||
-        (cat === 'ml' && (p.category.includes('MACHINE LEARNING') || p.category.includes('CLASSIFICATION') || p.category.includes('PREDICTIVE') || p.category.includes('FORECASTING') || p.category.includes('SOLAR')));
+        (() => {
+          const catUpper = (p.category || '').toUpperCase();
+          if (cat === 'fullstack') return catUpper.includes('FULL-STACK') || catUpper.includes('WEB') || catUpper.includes('COMMUNITY') || catUpper.includes('DISPATCH') || catUpper.includes('SOLAR') || catUpper.includes('PLATFORM') || catUpper.includes('AGRITECH') || catUpper.includes('ENTERPRISE');
+          if (cat === 'mobile') return catUpper.includes('MOBILE');
+          if (cat === 'automation') return catUpper.includes('AUTOMATION') || catUpper.includes('EDITORIAL') || catUpper.includes('DISPATCH') || catUpper.includes('AGENT') || catUpper.includes('PIPELINE');
+          if (cat === 'ml') return catUpper.includes('MACHINE LEARNING') || catUpper.includes('CLASSIFICATION') || catUpper.includes('PREDICTIVE') || catUpper.includes('FORECASTING') || catUpper.includes('SOLAR') || catUpper.includes('CLUSTERING') || catUpper.includes('DEEP LEARNING');
+          return false;
+        })();
 
       const matchesSearch =
         !q ||
@@ -184,7 +188,7 @@ export const Projects: React.FC = () => {
 
       return matchesCat && matchesSearch;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [projectsList, searchQuery, selectedCategory]);
 
   const handleOpenGallery = (title: string, images: string[], startIndex: number = 0) => {
     setGalleryModal({
@@ -283,7 +287,10 @@ export const Projects: React.FC = () => {
           {filteredProjects.length === 0 && (
             <div className="py-24 text-center glass-card rounded-3xl border border-white/10">
               <p className="text-gray-400 text-sm font-mono">
-                No projects found matching "<span className="text-cyan-400">{searchQuery}</span>"
+                {searchQuery.trim()
+                  ? <>No projects found matching "<span className="text-cyan-400">{searchQuery}</span>"</>
+                  : <>No projects found in this category</>
+                }
               </p>
             </div>
           )}
