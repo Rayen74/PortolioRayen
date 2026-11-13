@@ -43,15 +43,42 @@ interface ProviderConfig {
 @Injectable()
 export class OllamaClientService {
   private readonly logger = new Logger(OllamaClientService.name);
+  private static readonly rateLimitCooldowns = new Map<string, number>();
 
   private getTimeoutMs(): number {
     return Number(process.env.OLLAMA_TIMEOUT_MS) || 60000;
   }
 
+  private isProviderCoolingDown(name: string): boolean {
+    const cooldownUntil = OllamaClientService.rateLimitCooldowns.get(name);
+    if (!cooldownUntil) return false;
+    if (Date.now() > cooldownUntil) {
+      OllamaClientService.rateLimitCooldowns.delete(name);
+      return false;
+    }
+    return true;
+  }
+
+  private markProviderRateLimited(name: string, cooldownMinutes = 5): void {
+    const until = Date.now() + cooldownMinutes * 60 * 1000;
+    OllamaClientService.rateLimitCooldowns.set(name, until);
+    this.logger.warn(`Provider "${name}" rate-limited. Skipping for ${cooldownMinutes} minutes.`);
+  }
+
   private getAvailableProviders(): ProviderConfig[] {
     const list: ProviderConfig[] = [];
 
-    // Priority 1: OpenRouter Primary
+    // Priority 1: Groq (Ultra-fast primary provider, ~300ms)
+    if (process.env.GROQ_API_KEY) {
+      list.push({
+        name: 'Groq',
+        baseUrl: process.env.GROQ_BASE_URL || process.env.LLM_BASE_URL || 'https://api.groq.com/openai/v1',
+        apiKey: process.env.GROQ_API_KEY,
+        model: process.env.GROQ_MODEL || process.env.LLM_MODEL || 'qwen/qwen3.8-27b',
+      });
+    }
+
+    // Priority 2: OpenRouter Primary (Fallback)
     if (process.env.OPENROUTER_API_KEY) {
       list.push({
         name: 'OpenRouter (Primary)',
@@ -61,7 +88,7 @@ export class OllamaClientService {
         isOpenRouter: true,
       });
 
-      // Priority 2: OpenRouter Fallback (Nemotron 3.5 Lightning)
+      // Priority 3: OpenRouter Fallback
       if (process.env.OPENROUTER_FALLBACK_MODEL) {
         list.push({
           name: 'OpenRouter (Fallback)',
@@ -73,18 +100,7 @@ export class OllamaClientService {
       }
     }
 
-    // Priority 3: Groq Fallback (Qwen 3.8 27B)
-    const groqApiKey = process.env.GROQ_API_KEY;
-    if (groqApiKey) {
-      list.push({
-        name: 'Groq',
-        baseUrl: process.env.GROQ_BASE_URL || process.env.LLM_BASE_URL || 'https://api.groq.com/openai/v1',
-        apiKey: groqApiKey,
-        model: process.env.GROQ_MODEL || process.env.LLM_MODEL || 'qwen/qwen3.8-27b',
-      });
-    }
-
-    // Priority 4: Ollama Cloud / Local Ollama
+    // Priority 4: Ollama Cloud / Local Ollama (Last resort)
     if (process.env.OLLAMA_API_KEY || process.env.OLLAMA_BASE_URL) {
       list.push({
         name: 'Ollama',
@@ -94,7 +110,9 @@ export class OllamaClientService {
       });
     }
 
-    return list;
+    // Filter out providers currently on cooldown from 429 quota exhaustion
+    const active = list.filter((p) => !this.isProviderCoolingDown(p.name));
+    return active.length > 0 ? active : list;
   }
 
   async sendChat(
@@ -238,6 +256,10 @@ export class OllamaClientService {
     }
 
     if (!response.ok) {
+      if (response.status === 429) {
+        this.markProviderRateLimited(provider.name, 10);
+      }
+
       let errorBody = '';
       try {
         const errJson = await response.json();
@@ -341,6 +363,9 @@ export class OllamaClientService {
     });
 
     if (!response.ok || !response.body) {
+      if (response.status === 429) {
+        this.markProviderRateLimited(provider.name, 10);
+      }
       throw new OllamaUpstreamException(response.status, `Streaming failed on ${provider.name}.`);
     }
 
