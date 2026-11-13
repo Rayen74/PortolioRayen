@@ -20,10 +20,8 @@ export const REAL_PROJECTS: ProjectData[] = [
     title: 'Yajoura — Advanced Project Management Platform',
     description: 'A robust Jira-inspired collaborative tool for enterprise task management, featuring real-time interactive Kanban boards, sprint telemetry, time tracking, and customizable KPI analytics dashboards.',
     technologies: ['React', 'Node.js', 'Express', 'Prisma', 'PostgreSQL', 'Tailwind CSS', 'TanStack Query'],
-    githubUrl: 'https://github.com/Rayen74',
+    isPrivate: true,
     coverImage: '/assets/Yajoura_AI.png',
-    videoUrl: '/assets/Yaj.webm',
-    videoPoster: '/assets/Yajoura_AI.png',
     caption: 'Interactive Kanban Dashboard & Sprint Management'
   },
   {
@@ -33,7 +31,7 @@ export const REAL_PROJECTS: ProjectData[] = [
     title: 'OliveRAR — Intelligent Olive Harvest Management System',
     description: 'An enterprise full-stack platform engineered with Agile Scrum methodologies, uniting an Angular UI with a layered Spring Boot and MongoDB architecture to coordinate orchard scheduling, workforce assignment, yield telemetry, and automated operational notifications via n8n.',
     technologies: ['Spring Boot', 'Angular', 'MongoDB', 'n8n', 'Scrum', 'GitHub'],
-    githubUrl: 'https://github.com/Rayen74',
+    githubUrl: 'https://github.com/Rayen74/OliveRAR',
     coverImage: '/assets/OliveRAR.png',
     caption: 'Orchard Logistics & Yield Telemetry'
   },
@@ -45,7 +43,6 @@ export const REAL_PROJECTS: ProjectData[] = [
     title: 'Candidate Registration Automation Agent',
     description: '**Candidate Registration Automation Agent** — Hackathon Project (24h) — CS SYP HIZE, 3rd Place Apr 2026. Built an end-to-end automation pipeline in 24 hours that processes candidate registrations, deduplicates entries, generates personalized QR codes, and sends confirmation emails with zero manual intervention — placing 3rd among 10 teams at CS SYP HIZE.',
     technologies: ['n8n', 'Google Sheets API', 'Gmail API', 'QR Generation'],
-    githubUrl: 'https://github.com/Rayen74',
     coverImage: '/assets/RegistrationAgent.png',
     caption: 'Autonomous Event Registration & QR Generation Workflow'
   },
@@ -57,7 +54,7 @@ export const REAL_PROJECTS: ProjectData[] = [
     title: 'ARSII — Team Management Mobile App',
     description: 'A high-performance mobile MVP built in 24 hours during the AI Night Challenge hackathon. Backed by an Express.js and PostgreSQL REST API with Prisma ORM, enabling rapid sprint planning, task assignments, and instant team collaboration on iOS and Android.',
     technologies: ['React Native', 'TailwindCSS', 'Node.js', 'Express.js', 'PostgreSQL', 'Prisma ORM'],
-    githubUrl: 'https://github.com/Rayen74',
+    githubUrl: 'https://github.com/Rayen74/arsii-app',
     coverImage: '/assets/ARSII.png',
     caption: 'Cross-Platform Mobile Sprint Board & Task Hub'
   },
@@ -71,7 +68,6 @@ export const REAL_PROJECTS: ProjectData[] = [
     githubUrl: 'https://github.com/Rayen74/JCI_Sakiet_Ezzit_Official_Website',
     liveUrl: 'https://jci-sakiet-ezzit-website.netlify.app',
     coverImage: '/assets/JCI_AI.png',
-    videoUrl: '/assets/JCI.webm',
     caption: 'Civic Platform & Youth Community Portal'
   },
   {
@@ -81,7 +77,7 @@ export const REAL_PROJECTS: ProjectData[] = [
     title: 'Cancer Classification via K-Means Clustering',
     description: 'A Python desktop scientific GUI application for ingesting clinical CSV datasets, performing Principal Component Analysis (PCA) dimension reduction, and executing K-Means and Hierarchical Clustering with real-time interactive scatter plots.',
     technologies: ['Python', 'Scikit-learn', 'Pandas', 'NumPy', 'Matplotlib'],
-    githubUrl: 'https://github.com/Rayen74',
+    githubUrl: 'https://github.com/Rayen74/Lung_Cancer_Classification',
     coverImage: '/assets/Cancer.png',
     galleryImages: cancerGallery,
     caption: 'Clinical Dataset GUI & Clustering Scatter Plot'
@@ -93,7 +89,7 @@ export const REAL_PROJECTS: ProjectData[] = [
     title: 'Fake News Categorisation System',
     description: 'An automated machine learning text classification system distinguishing factual news from disinformation using NLP preprocessing, TF-IDF vectorization matrices, and extensive benchmark comparisons across multiple supervised classifiers.',
     technologies: ['Python', 'TF-IDF', 'Scikit-learn', 'Pandas'],
-    githubUrl: 'https://github.com/Rayen74',
+    githubUrl: 'https://github.com/Rayen74/Fake-News-Categorisation',
     coverImage: '/assets/FakeNews.png',
     galleryImages: fakeNewsGallery,
     caption: 'Fake News Preprocessing & Model Evaluation Matrix'
@@ -105,7 +101,7 @@ export const REAL_PROJECTS: ProjectData[] = [
     title: 'Tech News AI',
     description: '**Tech News AI** — An evidence-first AI editorial pipeline that automatically discovers and deduplicates technology news, uses a ReAct agent to investigate and verify technical claims through web search, and applies deterministic scoring to produce reliable editorial recommendations.',
     technologies: ['Python', 'Web Scraping', 'ReAct Agent', 'Web Search', 'BeautifulSoup', 'Automation'],
-    githubUrl: 'https://github.com/Rayen74',
+    githubUrl: 'https://github.com/Rayen74/tech-news-ai',
     coverImage: '/assets/TechNewsAgent.png',
     caption: 'Evidence-First AI Editorial Pipeline & Verification'
   },

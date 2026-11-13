@@ -10,7 +10,7 @@ export interface ProjectData {
   award?: string;
   description: string;
   technologies: string[];
-  githubUrl: string;
+  githubUrl?: string;
   liveUrl?: string;
   videoUrl?: string;
   videoPoster?: string;
@@ -20,6 +20,7 @@ export interface ProjectData {
   caption?: string;
   hasNoMedia?: boolean;
   galleryImages?: string[];
+  isPrivate?: boolean;
 }
 
 interface ProjectCardProps {
@@ -108,10 +109,10 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   };
 
   const handleSourceCodeClick = () => {
-    if (project.githubUrl) {
-      window.open(project.githubUrl, '_blank', 'noopener,noreferrer');
-    } else {
+    if (project.isPrivate || !project.githubUrl) {
       onTriggerUnavailable(project.title, 'code');
+    } else {
+      window.open(project.githubUrl, '_blank', 'noopener,noreferrer');
     }
   };
 

@@ -106,7 +106,7 @@ Volunteering & Civic Leadership:
   * Time-tracking logs per task with customizable KPI analytics dashboards.
   * Role-based access control and sprint backlog grooming.
 - Technologies: React, TailwindCSS, Node.js, Express.js, Prisma ORM, PostgreSQL, TanStack Query.
-- GitHub: https://github.com/Rayen74`
+- GitHub: Private Repository (Internal Enterprise Access)`
   },
   {
     id: 'project-oliverar',
@@ -123,7 +123,7 @@ Volunteering & Civic Leadership:
   * Automation: Integrated n8n workflows triggering automated crew dispatch, weather alerts, and yield reports.
   * Development Process: Agile Scrum sprints with continuous GitHub version control.
 - Technologies: Spring Boot, Angular, MongoDB, n8n, Scrum, GitHub.
-- GitHub: https://github.com/Rayen74`
+- GitHub: https://github.com/Rayen74/OliveRAR`
   },
   {
     id: 'project-registration-agent',
@@ -133,7 +133,7 @@ Volunteering & Civic Leadership:
     content: `Project 03: Candidate Registration Automation Agent — Hackathon Project (24h) — CS SYP HIZE, 3rd Place Apr 2026
 - Overview: Built an end-to-end automation pipeline in 24 hours that processes candidate registrations, deduplicates entries, generates personalized QR codes, and sends confirmation emails with zero manual intervention — placing 3rd among 10 teams at CS SYP HIZE.
 - Technologies: n8n, Google Sheets API, Gmail API, QR Generation.
-- GitHub: https://github.com/Rayen74`
+- GitHub: No source code repository (Autonomous n8n visual automation workflow)`
   },
   {
     id: 'project-arsii',
@@ -148,7 +148,7 @@ Volunteering & Civic Leadership:
   * Backend API: Node.js and Express.js REST API with Prisma ORM querying a PostgreSQL database.
   * Features: Instant task assignments, priority tags, sprint milestone status, and real-time team collaboration feed.
 - Technologies: React Native, TailwindCSS, Node.js, Express.js, PostgreSQL, Prisma ORM.
-- GitHub: https://github.com/Rayen74`
+- GitHub: https://github.com/Rayen74/arsii-app`
   },
   {
     id: 'project-jci',
@@ -161,7 +161,7 @@ Volunteering & Civic Leadership:
 - Live Website: https://jci-sakiet-ezzit-website.netlify.app
 - Technologies: React, Tailwind CSS, Responsive Web Design, Netlify (No backend Node.js server; purely static client with Netlify hosting).
 - Media note: Clean text and link presentation; no photos or videos displayed.
-- GitHub: https://github.com/Rayen74`
+- GitHub: https://github.com/Rayen74/JCI_Sakiet_Ezzit_Official_Website`
   },
   {
     id: 'project-cancer-classification',
@@ -175,7 +175,7 @@ Volunteering & Civic Leadership:
   * K-Means clustering and Hierarchical Agglomerative clustering.
   * Interactive 2D/3D scatter plots visualizing malignant versus benign clustering boundaries.
 - Technologies: Python, Scikit-learn, Pandas, NumPy, Matplotlib.
-- GitHub: https://github.com/Rayen74`
+- GitHub: https://github.com/Rayen74/Lung_Cancer_Classification`
   },
   {
     id: 'project-fake-news',
@@ -186,7 +186,7 @@ Volunteering & Civic Leadership:
 - Overview: Automated machine learning text classification system that distinguishes factual reporting from online disinformation.
 - Pipeline: Preprocessing, TF-IDF (Term Frequency-Inverse Document Frequency) vectorization matrices, and comprehensive model benchmarking across multiple supervised classifiers.
 - Technologies: Python, TF-IDF, Scikit-learn, Pandas.
-- GitHub: https://github.com/Rayen74`
+- GitHub: https://github.com/Rayen74/Fake-News-Categorisation`
   },
   {
     id: 'project-tech-news-agent',
@@ -197,7 +197,7 @@ Volunteering & Civic Leadership:
 - Overview: **Tech News AI** — An evidence-first AI editorial pipeline that automatically discovers and deduplicates technology news, uses a ReAct agent to investigate and verify technical claims through web search, and applies deterministic scoring to produce reliable editorial recommendations.
 - Architecture: Automated discovery crawler, ReAct investigative agent executing live web search validation, and deterministic confidence scoring logic.
 - Technologies: Python, Web Scraping, ReAct Agent, Web Search, BeautifulSoup, Automation.
-- GitHub: https://github.com/Rayen74`
+- GitHub: https://github.com/Rayen74/tech-news-ai`
   },
   {
     id: 'project-pestgm-solar',
