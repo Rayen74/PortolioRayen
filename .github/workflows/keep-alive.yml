@@ -1,0 +1,23 @@
+name: Keep Render awake
+
+on:
+  schedule:
+    # Every 10 minutes, offset from the top of the hour (times are UTC)
+    - cron: '3-59/10 * * * *'
+  workflow_dispatch: # adds a "Run workflow" button for testing
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Replace with your Render address
+      SITE_URL: https://rayen-portfolio.onrender.com/
+    steps:
+      - name: Ping website
+        run: |
+          curl --fail --silent --show-error --output /dev/null \
+            --max-time 90 --retry 3 --retry-delay 10 --retry-all-errors \
+            "$SITE_URL"
