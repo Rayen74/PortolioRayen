@@ -15,6 +15,67 @@ export class ProjectToolsService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   /**
+   * Tool 0: list_published_projects
+   * Lists all published portfolio projects for general project overview questions.
+   */
+  async listPublishedProjects(args?: { limit?: number }): Promise<ProjectToolResult> {
+    const limit = Math.min(Math.max(Number(args?.limit || 10), 1), 20);
+
+    try {
+      const projects = await this.prisma.project.findMany({
+        where: {
+          status: 'PUBLISHED',
+        },
+        take: limit,
+        orderBy: [{ featured: 'desc' }, { displayOrder: 'asc' }],
+        include: {
+          technologies: {
+            include: { technology: true },
+          },
+          categories: {
+            include: { category: true },
+          },
+        },
+      });
+
+      const formatted = projects.map((p) => ({
+        id: p.id,
+        title: p.title,
+        slug: p.slug,
+        shortDescription: p.shortDescription,
+        description: p.description,
+        award: p.award,
+        githubUrl: p.githubUrl,
+        liveDemoUrl: p.liveDemoUrl,
+        technologies: p.technologies.map((t) => t.technology.name),
+        categories: p.categories.map((c) => c.category.name),
+      }));
+
+      const evidence: EvidenceRecord[] = formatted.map((p) => ({
+        recordType: 'PROJECT',
+        id: p.id,
+        title: p.title,
+        sourceCategory: 'Project',
+        content: p,
+      }));
+
+      return {
+        data: {
+          count: formatted.length,
+          projects: formatted,
+        },
+        evidence,
+      };
+    } catch (err: any) {
+      this.logger.error(`Error in listPublishedProjects: ${err.message}`, err.stack);
+      return {
+        data: { count: 0, projects: [], error: 'Database retrieval error occurred.' },
+        evidence: [],
+      };
+    }
+  }
+
+  /**
    * Tool 1: find_projects_by_technology
    * Mandatory technology filter with strict evidence verification.
    * NEVER returns unrelated projects on zero matches.

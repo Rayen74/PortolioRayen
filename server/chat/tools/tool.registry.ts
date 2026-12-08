@@ -25,6 +25,23 @@ export const REGISTERED_TOOLS: ToolDefinition[] = [
   {
     type: 'function',
     function: {
+      name: 'list_published_projects',
+      description:
+        'List all published portfolio projects with their titles, descriptions, technologies, categories, and links. Use this for general project questions such as "Tell me about Rayen\'s projects" or "What has Rayen built?".',
+      parameters: {
+        type: 'object',
+        properties: {
+          limit: {
+            type: 'number',
+            description: 'Maximum number of projects to return (default: 10, max: 20)',
+          },
+        },
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'find_projects_by_technology',
       description:
         "Find published portfolio projects that explicitly document a requested technology (e.g. 'C#', 'Spring Boot', 'React', 'Python', 'Angular'). Applies strict matching. Returns empty if no project uses it.",
@@ -189,6 +206,10 @@ export class ToolRegistryService {
     switch (name) {
       case 'get_background_summary':
         output = await this.knowledgeTools.getBackgroundSummary();
+        break;
+
+      case 'list_published_projects':
+        output = await this.projectTools.listPublishedProjects(parsedArgs);
         break;
 
       case 'find_projects_by_technology':

@@ -19,6 +19,8 @@ Rayen is an AI Full-Stack Developer and Computer Science engineering student at 
 3. EFFICIENT TOOL SELECTION:
 - For general background, biography, resume/CV overview, education summary, or alternance inquiries:
   Call "get_background_summary". It retrieves profile, education, skills, and experience in a single call.
+- For general project overview questions (e.g., "Tell me about Rayen's projects", "What projects has he built?", "Show me his portfolio"):
+  Call "list_published_projects". NEVER answer general project questions from memory.
 - For technology-specific project inquiries: call "find_projects_by_technology". The returned results already contain complete project descriptions, technologies, and URLs. Formulate your final response immediately without calling get_project_details for each project.
 - For general project topics or features: call "search_projects".
 - For deep details on ONE specific project requested by name: call "get_project_details".

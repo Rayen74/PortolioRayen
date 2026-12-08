@@ -23,6 +23,20 @@ export interface AgentRunResult {
   };
 }
 
+const PROJECT_TOOL_NAMES = new Set([
+  'list_published_projects',
+  'find_projects_by_technology',
+  'search_projects',
+  'get_project_details',
+]);
+
+function isProjectIntent(query: string): boolean {
+  const lower = query.toLowerCase();
+  return /\b(project|projects|projet|projets|portfolio|yajoura|oliverar|arsii|jci|pestgm|fake news|tech news|cancer|registration agent|built|developed|application|app)\b/.test(
+    lower,
+  );
+}
+
 function cleanPlainText(text: string): string {
   if (!text) return '';
   return text
@@ -88,6 +102,9 @@ export class AgentOrchestratorService {
     const evidenceLedger: EvidenceRecord[] = [];
     const toolCache = new Map<string, ToolExecutionOutput>();
     let finalAnswer = '';
+    let projectToolCalled = false;
+    let projectToolErrored = false;
+    const requiresProjectTool = isProjectIntent(trimmed);
 
     this.logger.log(`Starting dynamic tool-calling agent loop for query: "${trimmed}"`);
 
@@ -141,6 +158,17 @@ export class AgentOrchestratorService {
 
         // Process results and append tool result messages
         for (const res of executionResults) {
+          if (PROJECT_TOOL_NAMES.has(res.toolName)) {
+            projectToolCalled = true;
+            try {
+              const parsed = JSON.parse(res.executionOutput.resultPayload);
+              if (parsed?.error) {
+                projectToolErrored = true;
+              }
+            } catch {
+              // ignore parse error
+            }
+          }
           for (const ev of res.executionOutput.evidence) {
             evidenceLedger.push(ev);
           }
@@ -172,6 +200,22 @@ export class AgentOrchestratorService {
 
       // Case B: Model generated final textual response directly
       if (assistantMessage.content) {
+        if (requiresProjectTool && !projectToolCalled && iteration < this.MAX_ITERATIONS) {
+          this.logger.warn(
+            `[Agent Loop] Project query "${trimmed}" attempted direct answer without tool retrieval on iteration ${iteration}. Enforcing tool call.`,
+          );
+          messages.push({
+            role: 'assistant',
+            content: assistantMessage.content,
+          });
+          messages.push({
+            role: 'user',
+            content:
+              'You MUST call a project retrieval tool (list_published_projects, find_projects_by_technology, search_projects, or get_project_details) to retrieve verified PostgreSQL records before answering.',
+          });
+          continue;
+        }
+
         finalAnswer = assistantMessage.content.trim();
         if (options?.onDelta) {
           options.onDelta(finalAnswer);
@@ -181,7 +225,19 @@ export class AgentOrchestratorService {
       }
     }
 
-    if (!finalAnswer) {
+    if (requiresProjectTool && !projectToolCalled) {
+      finalAnswer =
+        "I could not retrieve Rayen's published project records right now. Please try again shortly or browse the Projects section directly.";
+      if (options?.onDelta) {
+        options.onDelta(finalAnswer);
+      }
+    } else if (projectToolErrored && evidenceLedger.length === 0) {
+      finalAnswer =
+        "I encountered a database retrieval error while looking up Rayen's published projects. Please try again shortly.";
+      if (options?.onDelta) {
+        options.onDelta(finalAnswer);
+      }
+    } else if (!finalAnswer) {
       finalAnswer =
         "Rayen's published portfolio does not contain information to answer this specific query. Please feel free to ask about his published projects, tech stack, or alternance availability.";
       if (options?.onDelta) {
